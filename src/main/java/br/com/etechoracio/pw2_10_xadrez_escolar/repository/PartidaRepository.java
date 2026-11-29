@@ -1,4 +1,8 @@
 package br.com.etechoracio.pw2_10_xadrez_escolar.repository;
 
-public interface PartidaRepository {
+import br.com.etechoracio.pw2_10_xadrez_escolar.entity.Partida;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface PartidaRepository extends JpaRepository<Partida, Long> {
+
 }
