@@ -1,9 +1,12 @@
+
 package br.com.etechoracio.pw2_10_xadrez_escolar.controller;
 
 import br.com.etechoracio.pw2_10_xadrez_escolar.dto.FinalizarPartidaDTO;
 import br.com.etechoracio.pw2_10_xadrez_escolar.service.PartidaService;
 import br.com.etechoracio.pw2_10_xadrez_escolar.entity.Partida;
 import br.com.etechoracio.pw2_10_xadrez_escolar.repository.PartidaRepository;
+
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -30,6 +33,7 @@ public class PartidaController {
 
     @GetMapping("/{id}")
     public ResponseEntity<Partida> buscarPorId(@PathVariable Long id) {
+
         Optional<Partida> partida = repository.findById(id);
 
         if (partida.isEmpty()) {
@@ -40,16 +44,21 @@ public class PartidaController {
     }
 
     @PostMapping
-    public ResponseEntity<Partida> inserir(@RequestBody Partida partida) {
+    public ResponseEntity<Partida> inserir(
+            @Valid @RequestBody Partida partida) {
+
         service.validarJogadores(
                 partida.getJogadorBrancas(),
                 partida.getJogadorNegras()
         );
+
         service.validarJogadoresDisp(
                 partida.getJogadorBrancas(),
                 partida.getJogadorNegras()
         );
+
         service.validarMesaDisp(partida.getMesaNumero());
+
         Partida novaPartida = repository.save(partida);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(novaPartida);
@@ -70,7 +79,7 @@ public class PartidaController {
     @PatchMapping("/{id}/finalizar")
     public ResponseEntity<Partida> finalizarPartida(
             @PathVariable Long id,
-            @RequestBody FinalizarPartidaDTO dto) {
+            @Valid @RequestBody FinalizarPartidaDTO dto) {
 
         Partida partida = service.finalizarPartida(id, dto.vencedor());
 

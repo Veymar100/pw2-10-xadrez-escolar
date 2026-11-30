@@ -1,9 +1,13 @@
+
 package br.com.etechoracio.pw2_10_xadrez_escolar.service;
 
 import br.com.etechoracio.pw2_10_xadrez_escolar.entity.Partida;
 import br.com.etechoracio.pw2_10_xadrez_escolar.enums.VencedorEnum;
 import br.com.etechoracio.pw2_10_xadrez_escolar.repository.PartidaRepository;
+
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -19,13 +23,27 @@ public class PartidaService {
     public Partida finalizarPartida(Long id, VencedorEnum vencedor) {
 
         Partida partida = repository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Partida não encontrada"));
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Partida não encontrada"
+                ));
 
         if (partida.getVencedor() != VencedorEnum.PENDENTE) {
-            throw new RuntimeException("Partida já finalizada");
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Partida já finalizada"
+            );
+        }
+
+        if (vencedor == null || vencedor == VencedorEnum.PENDENTE) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Informe um vencedor válido"
+            );
         }
 
         partida.setVencedor(vencedor);
+        partida.setFinalizada(true);
 
         return repository.save(partida);
     }
@@ -33,7 +51,8 @@ public class PartidaService {
     public void validarJogadores(String jogadorBrancas, String jogadorNegras) {
 
         if (jogadorBrancas.equalsIgnoreCase(jogadorNegras)) {
-            throw new RuntimeException(
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
                     "Um jogador não pode jogar contra ele mesmo"
             );
         }
@@ -59,7 +78,8 @@ public class PartidaService {
                     || jogadorNegras.equalsIgnoreCase(brancas)
                     || jogadorNegras.equalsIgnoreCase(negras)) {
 
-                throw new RuntimeException(
+                throw new ResponseStatusException(
+                        HttpStatus.CONFLICT,
                         "Um dos jogadores já está em outra partida em andamento"
                 );
             }
@@ -77,7 +97,8 @@ public class PartidaService {
             }
 
             if (partida.getMesaNumero().equals(mesaNumero)) {
-                throw new RuntimeException(
+                throw new ResponseStatusException(
+                        HttpStatus.CONFLICT,
                         "Essa mesa já está ocupada por uma partida em andamento"
                 );
             }

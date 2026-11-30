@@ -5,4 +5,10 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface PartidaRepository extends JpaRepository<Partida, Long> {
 
+    boolean existsByMesaNumero(Integer mesaNumero);
+
+    boolean existsByJogadorBrancasOrJogadorNegras(
+            String jogadorBrancas,
+            String jogadorNegras
+    );
 }
