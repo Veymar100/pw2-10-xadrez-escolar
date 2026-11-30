@@ -3,7 +3,11 @@ package br.com.etechoracio.pw2_10_xadrez_escolar.entity;
 import br.com.etechoracio.pw2_10_xadrez_escolar.enums.VencedorEnum;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Min;
+import lombok.Getter;
+import lombok.Setter;
 
+@Getter
+@Setter
 @Entity
 @Table(name = "Partida")
 public class Partida {
